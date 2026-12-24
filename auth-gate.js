@@ -1,11 +1,12 @@
-/* auth-gate.js v1 - 統一前端登入閘（不含任何 logo） */
+/* auth-gate.js v2 - 統一前端登入閘（不含任何 logo） */
 (function () {
   "use strict";
   var KEY = "auth-gate:v1";
   var H = "38b88634e3bf6930eb97535799530542456865c31dab87044d1870c25c43ded0";
+  var H2 = "f86ee571ca472612acffc1b86bf0e0a17c41c5883393f67b71974f2faae88ec2"; // added shared login (original login still works)
   // 同網域 iframe 內嵌時由上層頁面負責保護
   try { if (window.top !== window && window.top.location.origin === window.location.origin) return; } catch (e) {}
-  try { if (window.localStorage.getItem(KEY) === H) return; } catch (e) {}
+  try { var _s = window.localStorage.getItem(KEY); if (_s === H || _s === H2) return; } catch (e) {}
 
   function sha256(ascii) {
     function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
@@ -84,8 +85,8 @@
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     var hv = sha256("ag1|" + String(u.value || "").trim() + "|" + String(p.value || ""));
-    if (hv === H) {
-      try { window.localStorage.setItem(KEY, H); } catch (e) {}
+    if (hv === H || hv === H2) {
+      try { window.localStorage.setItem(KEY, hv); } catch (e) {}
       if (gate.parentNode) gate.parentNode.removeChild(gate);
       root.classList.remove("ag-locked");
       try { window.dispatchEvent(new Event("resize")); } catch (e) {}
